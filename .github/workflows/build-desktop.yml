@@ -11,12 +11,23 @@ on:
         required: false
         default: ''
         type: string
+      platform:
+        description: 'Platform(s) to build'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - windows
+          - linux
+          - macos
 
 permissions:
   contents: write
 
 jobs:
   build-windows:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'windows' }}
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -55,6 +66,7 @@ jobs:
           gh release upload "$TARGET_TAG" dist_desktop/*.exe --clobber
 
   build-linux:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'linux' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -92,7 +104,8 @@ jobs:
           gh release upload "$TARGET_TAG" dist_desktop/*.AppImage dist_desktop/*.deb --clobber
 
   build-macos:
-    runs-on: macos-latest
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'macos' }}
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
