@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EvaPocket</string>
+    <string name="title_activity_main">EvaPocket</string>
+    <string name="package_name">com.evapocket.app</string>
+    <string name="custom_url_scheme">com.evapocket.app</string>
+</resources>

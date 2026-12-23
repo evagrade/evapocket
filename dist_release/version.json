@@ -1,0 +1,12 @@
+{
+  "version": "0.9.6",
+  "buildDate": "2026-12-23",
+  "notes": "• Nuevo auditor del libro de calificaciones a 0 tokens (detecta tareas sueltas, pesos ≠ 100%, escalas mezcladas y categorías vacías)\n• Nuevo explorador interactivo de notas por categoría y subcategoría jerárquica con agregaciones, pesos, filtro de riesgo y desglose por alumno\n• Panel de conversaciones oculto por defecto para maximizar espacio en el chat",
+  "apkUrl": "https://files.evagrade.com/evapocket/EvaPocket-0.6.32.apk",
+  "bundleUrl": "https://files.evagrade.com/evapocket/EvaPocket-bundle-0.9.6.zip",
+  "minNativeVersion": "0.6.32",
+  "appImageUrl": "https://files.evagrade.com/evapocket/EvaPocket.AppImage",
+  "winUrl": "https://files.evagrade.com/evapocket/EvaPocket-Setup.exe",
+  "winPortableUrl": "https://files.evagrade.com/evapocket/EvaPocket-Portable.exe",
+  "macUrl": "https://files.evagrade.com/evapocket/EvaPocket.dmg"
+}

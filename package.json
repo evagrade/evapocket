@@ -1,0 +1,61 @@
+{
+  "name": "evapocket",
+  "private": true,
+  "version": "0.9.6",
+  "license": "AGPL-3.0-only",
+  "description": "Asistente conversacional docente con IA para Moodle",
+  "author": "Rubén Cancho <contacto@evagrade.com>",
+  "homepage": "https://www.evagrade.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evagrade/evapocket.git"
+  },
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "desktop:dev": "node scripts/dev_desktop.mjs",
+    "build": "tsc -b && vite build",
+    "desktop:run": "npm run build && node scripts/run_desktop.mjs",
+    "build:desktop": "npm run build && electron-builder --linux AppImage",
+    "build:desktop:linux": "npm run build && electron-builder --linux AppImage deb",
+    "build:desktop:win": "npm run build && electron-builder --win",
+    "build:desktop:mac": "npm run build && electron-builder --mac",
+    "build:android": "npm run build && npx cap sync android && cd android && ./gradlew assembleDirectDebug && cd .. && mkdir -p dist_mobile && cp android/app/build/outputs/apk/direct/debug/app-direct-debug.apk dist_mobile/EvaPocket-debug.apk",
+    "build:android:release": "npm run build && npx cap sync android && cd android && ./gradlew assembleDirectRelease && cd .. && mkdir -p dist_mobile && cp android/app/build/outputs/apk/direct/release/app-direct-release.apk dist_mobile/EvaPocket-release.apk",
+    "build:play:beta": "VITE_PLAY_BETA=true npm run build && npx cap sync android && cd android && ./gradlew bundlePlayRelease && cd .. && mkdir -p dist_mobile && cp android/app/build/outputs/bundle/playRelease/app-play-release.aab dist_mobile/EvaPocket-play-beta.aab",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:integration": "MOODLE_INTEGRATION_URL=${MOODLE_INTEGRATION_URL:-http://localhost:8088} vitest run src/services/moodle/authoring/MoodleAuthoring.integration.test.ts",
+    "test:watch": "vitest",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.5.2",
+    "@capacitor/preferences": "^8.0.1",
+    "@capawesome/capacitor-app-update": "^8.1.1",
+    "@capgo/capacitor-updater": "^8.54.2",
+    "fflate": "^0.8.3",
+    "markdown-to-jsx": "^9.10.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/cli": "^8.5.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3",
+    "jsdom": "^29.1.1",
+    "oxlint": "^1.81.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.3"
+  }
+}

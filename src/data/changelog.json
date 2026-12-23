@@ -1,0 +1,83 @@
+[
+  {
+    "version": "0.9.6",
+    "date": "2026-12-23",
+    "items": [
+      "Nuevo auditor del libro de calificaciones a 0 tokens (detecta tareas sueltas, pesos ≠ 100%, escalas mezcladas y categorías vacías)",
+      "Nuevo explorador interactivo de notas por categoría y subcategoría jerárquica con agregaciones, pesos, filtro de riesgo y desglose por alumno",
+      "Panel de conversaciones oculto por defecto para maximizar espacio en el chat"
+    ]
+  },
+  {
+    "version": "0.9.5",
+    "date": "2026-12-23",
+    "items": [
+      "Nuevo botón único Revisar curso (0 tokens) con diagnóstico y botones de siguientes pasos según estado del curso (vacío, planificación o en marcha)",
+      "Por corregir filtra por defecto tareas con entregas pendientes y permite ocultar/desocultar tareas antiguas",
+      "Nueva tarjeta compacta de Entregas pendientes con filtro de tareas restringidas/opcionales y botones para recordar entregas",
+      "Corregido el botón de enviar cortado en pantallas estrechas de Android y la síntesis de respuestas del agente tras repeticiones"
+    ]
+  },
+  {
+    "version": "0.9.4",
+    "date": "2026-12-21",
+    "items": [
+      "Inspección de preguntas en cuestionarios sin intentos previos, inyección de preguntas GIFT en cuestionarios existentes y corrección de vinculación en Moodle 4.x."
+    ]
+  },
+  {
+    "version": "0.9.3",
+    "date": "2026-12-21",
+    "items": [
+      "Nuevo tema claro por defecto alineado con el logo y selector de apariencia (Claro, Oscuro y Sistema) en Ajustes y cabecera."
+    ]
+  },
+  {
+    "version": "0.9.2",
+    "date": "2026-12-21",
+    "items": [
+      "Carga bajo demanda de herramientas (enable_tool_group) 100 % independiente del idioma",
+      "Estado visible (Pendiente de aprobar / Aprobada) y botón explícito «Aprobar rúbrica» al revisar rúbricas generadas",
+      "Mensaje de bienvenida actualizado con la planificación de cursos completos y adjuntos"
+    ]
+  },
+  {
+    "version": "0.9.1",
+    "date": "2026-12-21",
+    "items": [
+      "Fix: el selector de proveedor mantiene Compatible OpenAI al pegar URLs personalizadas",
+      "Fix: creación de foros y actividades en cursos de Moodle con seguimiento de finalización activado",
+      "Mejora del router de herramientas para configurar formato semanal, fecha de inicio y ajustes del curso"
+    ]
+  },
+  {
+    "version": "0.9.0",
+    "date": "2026-12-21",
+    "items": [
+      "Planificador y constructor de cursos por lotes (CoursePlanCard) con idempotencia estricta, soporte semanal y barra de progreso cancelable",
+      "Creación de cuestionarios autoevaluables con importación GIFT, categorías del libro de calificaciones, archivos descargables, enlaces, foros, etiquetas y ajustes del curso",
+      "Nuevo botón 📎 en el chat para adjuntar programaciones, PDFs, DOCX, hojas de cálculo, Markdown o código 100 % en local",
+      "Suite de tests de integración reales contra Moodle 4.5"
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "date": "2026-12-20",
+    "items": [
+      "Creación y publicación de páginas, tareas y secciones en Moodle con vista previa editable y confirmación previa",
+      "Soporte para Ollama Cloud y selector desplegable compacto de proveedores de IA",
+      "Historial de novedades y versiones integrado en Ajustes → Información",
+      "Router de herramientas con memoria del turno anterior y arranque siempre en conversación nueva limpia"
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "date": "2026-12-19",
+    "items": [
+      "Desglose por criterios de la rúbrica visible antes de publicar y opcional en el feedback del alumno",
+      "Nueva pestaña Ajustes → Corrección con política de publicación, desglose y doble corrección (verificación de consenso)",
+      "Validación determinista (0 tokens) de cuadre de rúbrica, cobertura de criterios y techo de confianza",
+      "Reintento automático respetuoso ante saturación temporal (HTTP 503) y mejora CORS en escritorio"
+    ]
+  }
+]
