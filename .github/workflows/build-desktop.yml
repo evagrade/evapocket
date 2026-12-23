@@ -49,6 +49,7 @@ jobs:
         run: npm run build && npx electron-builder --win --publish never
 
       - name: Upload Windows artifacts
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: EvaPocket-Windows
@@ -85,6 +86,7 @@ jobs:
         run: npm run build && npx electron-builder --linux AppImage deb --publish never
 
       - name: Upload Linux artifacts
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: EvaPocket-Linux
@@ -125,6 +127,7 @@ jobs:
         run: npm run build && npx electron-builder --mac dmg --universal --publish never
 
       - name: Upload macOS artifacts
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: EvaPocket-macOS
