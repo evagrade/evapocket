@@ -1,21 +1,23 @@
-name: Build Desktop (Windows, Linux & macOS)
+name: Build & Release Desktop (Windows, macOS & Linux)
 
 on:
   push:
     tags:
-      - 'desktop-v*'
+      - 'v*'
   workflow_dispatch:
     inputs:
-      publish_to_r2:
-        description: 'Publicar ejecutables en files.evagrade.com (Cloudflare R2)'
+      release_tag:
+        description: 'Optional existing GitHub Release tag to attach installers to (e.g. v0.9.6)'
         required: false
-        default: true
-        type: boolean
+        default: ''
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
     runs-on: windows-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,39 +35,27 @@ jobs:
         run: npm test
 
       - name: Build Windows installer & portable (.exe)
-        env:
-          VITE_OPEN_BETA: 'true'
         run: npm run build && npx electron-builder --win --publish never
 
-      - name: Setup Python & boto3
-        if: ${{ startsWith(github.ref, 'refs/tags/desktop-v') || inputs.publish_to_r2 }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Publish Windows executables to Cloudflare R2
-        if: ${{ startsWith(github.ref, 'refs/tags/desktop-v') || inputs.publish_to_r2 }}
-        env:
-          PYTHONIOENCODING: utf-8
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: |
-          pip install --quiet boto3
-          python scripts/upload_to_r2.py --desktop-only
-
       - name: Upload Windows artifacts
-        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: EvaPocket-Windows
           path: dist_desktop/*.exe
-          retention-days: 3
+          retention-days: 7
+
+      - name: Attach Windows installers to GitHub Release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_TAG: ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
+        run: |
+          gh release view "$TARGET_TAG" >/dev/null 2>&1 || gh release create "$TARGET_TAG" --title "EvaPocket $TARGET_TAG" --generate-notes
+          gh release upload "$TARGET_TAG" dist_desktop/*.exe --clobber
 
   build-linux:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -80,40 +70,29 @@ jobs:
         run: npm ci
 
       - name: Build Linux AppImage & deb
-        env:
-          VITE_OPEN_BETA: 'true'
         run: npm run build && npx electron-builder --linux AppImage deb --publish never
 
-      - name: Setup Python & boto3
-        if: ${{ startsWith(github.ref, 'refs/tags/desktop-v') || inputs.publish_to_r2 }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Publish Linux AppImage to Cloudflare R2
-        if: ${{ startsWith(github.ref, 'refs/tags/desktop-v') || inputs.publish_to_r2 }}
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: |
-          pip install --quiet boto3
-          python3 scripts/upload_to_r2.py --desktop-only
-
       - name: Upload Linux artifacts
-        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: EvaPocket-Linux
           path: |
             dist_desktop/*.AppImage
             dist_desktop/*.deb
-          retention-days: 3
+          retention-days: 7
+
+      - name: Attach Linux installers to GitHub Release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_TAG: ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
+        run: |
+          gh release view "$TARGET_TAG" >/dev/null 2>&1 || gh release create "$TARGET_TAG" --title "EvaPocket $TARGET_TAG" --generate-notes
+          gh release upload "$TARGET_TAG" dist_desktop/*.AppImage dist_desktop/*.deb --clobber
 
   build-macos:
     runs-on: macos-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -129,31 +108,22 @@ jobs:
 
       - name: Build macOS Universal (.dmg)
         env:
-          VITE_OPEN_BETA: 'true'
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run build && npx electron-builder --mac dmg --universal --publish never
 
-      - name: Setup Python & boto3
-        if: ${{ startsWith(github.ref, 'refs/tags/desktop-v') || inputs.publish_to_r2 }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Publish macOS DMG to Cloudflare R2
-        if: ${{ startsWith(github.ref, 'refs/tags/desktop-v') || inputs.publish_to_r2 }}
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: |
-          pip install --quiet boto3
-          python3 scripts/upload_to_r2.py --desktop-only
-
       - name: Upload macOS artifacts
-        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: EvaPocket-macOS
           path: dist_desktop/*.dmg
-          retention-days: 3
+          retention-days: 7
+
+      - name: Attach macOS installer to GitHub Release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_TAG: ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
+        run: |
+          gh release view "$TARGET_TAG" >/dev/null 2>&1 || gh release create "$TARGET_TAG" --title "EvaPocket $TARGET_TAG" --generate-notes
+          gh release upload "$TARGET_TAG" dist_desktop/*.dmg --clobber
