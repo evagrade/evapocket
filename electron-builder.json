@@ -1,6 +1,7 @@
 {
   "appId": "com.evagrade.evapocket",
   "productName": "EvaPocket",
+  "copyright": "Copyright © 2026 Rubén Cancho (GNU AGPLv3)",
   "publish": null,
   "directories": {
     "output": "dist_desktop"
@@ -17,6 +18,8 @@
       "deb"
     ],
     "category": "Education",
+    "maintainer": "Rubén Cancho <contacto@evagrade.com>",
+    "vendor": "EvaGrade",
     "synopsis": "Asistente docente con IA para Moodle"
   },
   "win": {
