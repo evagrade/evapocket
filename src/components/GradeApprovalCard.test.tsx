@@ -224,4 +224,32 @@ describe('GradeApprovalCard', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Lectura parcial del archivo entregado/i)).toBeInTheDocument();
   });
+
+  it('permite descartar un borrador individual o los seleccionados con confirmación en 2 toques', () => {
+    const onDiscard = vi.fn();
+    render(
+      <GradeApprovalCard
+        approval={sampleApproval}
+        onApprove={vi.fn().mockResolvedValue(undefined)}
+        onCancel={vi.fn()}
+        onDiscardDrafts={onDiscard}
+      />
+    );
+
+    // Descartar individualmente a Ana López
+    fireEvent.click(screen.getByRole('button', { name: /Descartar borrador de Ana López/i }));
+    expect(onDiscard).toHaveBeenCalledWith('app-1', [
+      expect.objectContaining({ userId: 1, studentName: 'Ana López' }),
+    ]);
+    expect(screen.queryByText('Ana López')).not.toBeInTheDocument();
+
+    // Descartar seleccionados (queda Luis Pérez): 1er toque pide confirmación, 2º confirma
+    fireEvent.click(screen.getByRole('button', { name: /Descartar \(1\)/i }));
+    expect(onDiscard).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar borrado \(1\)/i }));
+    expect(onDiscard).toHaveBeenCalledTimes(2);
+    expect(onDiscard).toHaveBeenLastCalledWith('app-1', [
+      expect.objectContaining({ userId: 2, studentName: 'Luis Pérez' }),
+    ]);
+  });
 });

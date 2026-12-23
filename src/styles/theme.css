@@ -1405,6 +1405,25 @@ body {
 .grade-approval-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grade-discard-one-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.grade-discard-one-btn:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.grade-discard-btn.confirming {
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #ef4444;
 }
 
 .grade-approval-actions .btn-primary {

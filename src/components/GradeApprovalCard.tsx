@@ -7,6 +7,7 @@ interface GradeApprovalCardProps {
   moodleBaseUrl?: string;
   onApprove: (approvalId: string, selectedItems: PendingGradeItem[]) => Promise<void>;
   onCancel: (approvalId: string) => void;
+  onDiscardDrafts?: (approvalId: string, itemsToDiscard: PendingGradeItem[]) => void;
 }
 
 export const GradeApprovalCard: React.FC<GradeApprovalCardProps> = ({
@@ -14,6 +15,7 @@ export const GradeApprovalCard: React.FC<GradeApprovalCardProps> = ({
   moodleBaseUrl,
   onApprove,
   onCancel,
+  onDiscardDrafts,
 }) => {
   const { t } = useI18n();
   const [items, setItems] = useState<PendingGradeItem[]>(approval.items);
@@ -23,17 +25,32 @@ export const GradeApprovalCard: React.FC<GradeApprovalCardProps> = ({
   const [expandedFeedbackIds, setExpandedFeedbackIds] = useState<Set<number>>(
     () => new Set(approval.items.length === 1 ? [approval.items[0].userId] : [])
   );
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const isPending = approval.status === 'pending';
   const isPublishing = approval.status === 'publishing';
 
   const toggleSelect = (userId: number) => {
+    setConfirmDiscard(false);
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(userId)) next.delete(userId);
       else next.add(userId);
       return next;
     });
+  };
+
+  const handleDiscardItems = (toDiscard: PendingGradeItem[]) => {
+    if (!onDiscardDrafts || toDiscard.length === 0) return;
+    const discardKeys = new Set(toDiscard.map((d) => `${d.assignmentId}:${d.userId}`));
+    setItems((prev) => prev.filter((it) => !discardKeys.has(`${it.assignmentId}:${it.userId}`)));
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const d of toDiscard) next.delete(d.userId);
+      return next;
+    });
+    setConfirmDiscard(false);
+    onDiscardDrafts(approval.id, toDiscard);
   };
 
   const toggleExpand = (userId: number) => {
@@ -159,6 +176,18 @@ export const GradeApprovalCard: React.FC<GradeApprovalCardProps> = ({
                         }}
                       />
                       <span>/ {it.maxGrade}</span>
+                      {onDiscardDrafts && (
+                        <button
+                          type="button"
+                          className="grade-discard-one-btn"
+                          disabled={isPublishing}
+                          title={t('approval.discardOneTitle', { name: it.studentName })}
+                          aria-label={t('approval.discardOneTitle', { name: it.studentName })}
+                          onClick={() => handleDiscardItems([it])}
+                        >
+                          🗑️
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -245,6 +274,24 @@ export const GradeApprovalCard: React.FC<GradeApprovalCardProps> = ({
             >
               {t('approval.cancel')}
             </button>
+            {onDiscardDrafts && selectedItems.length > 0 && (
+              <button
+                type="button"
+                className={`btn-secondary grade-discard-btn ${confirmDiscard ? 'confirming' : ''}`}
+                disabled={isPublishing}
+                onClick={() => {
+                  if (!confirmDiscard) {
+                    setConfirmDiscard(true);
+                  } else {
+                    handleDiscardItems(selectedItems);
+                  }
+                }}
+              >
+                {confirmDiscard
+                  ? t('approval.confirmDiscardSelected', { count: selectedItems.length })
+                  : t('approval.discardSelected', { count: selectedItems.length })}
+              </button>
+            )}
           </div>
         </>
       )}
