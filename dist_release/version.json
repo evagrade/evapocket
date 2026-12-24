@@ -1,9 +1,9 @@
 {
-  "version": "0.9.6",
-  "buildDate": "2026-12-23",
-  "notes": "• Nuevo auditor del libro de calificaciones a 0 tokens (detecta tareas sueltas, pesos ≠ 100%, escalas mezcladas y categorías vacías)\n• Nuevo explorador interactivo de notas por categoría y subcategoría jerárquica con agregaciones, pesos, filtro de riesgo y desglose por alumno\n• Panel de conversaciones oculto por defecto para maximizar espacio en el chat",
+  "version": "0.9.7",
+  "buildDate": "2026-12-24",
+  "notes": "• Renderizado 100 % client-side de bloques visuales pedagógicos (Mermaid, Scratchblocks, Micro:bit y SVG) a PNG con vista previa y subida automática al área draft de Moodle\n• Opción para descartar borradores desde la tarjeta de aprobación de notas\n• Mejoras de empaquetado Open Source (AGPLv3) para Windows, macOS (Apple Silicon) y Linux",
   "apkUrl": "https://files.evagrade.com/evapocket/EvaPocket-0.6.32.apk",
-  "bundleUrl": "https://files.evagrade.com/evapocket/EvaPocket-bundle-0.9.6.zip",
+  "bundleUrl": "https://files.evagrade.com/evapocket/EvaPocket-bundle-0.9.7.zip",
   "minNativeVersion": "0.6.32",
   "appImageUrl": "https://files.evagrade.com/evapocket/EvaPocket.AppImage",
   "winUrl": "https://files.evagrade.com/evapocket/EvaPocket-Setup.exe",
