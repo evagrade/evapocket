@@ -134,6 +134,32 @@ Documento vivo para evolucionar EvaPocket desde la creación individual de eleme
 
 ---
 
+## Fase 5 — Hojas de Ruta vivas y seguimiento del ritmo del aula
+
+**Objetivo:** mantener una programación de aula viva por curso (equivalente a las hojas de ruta de `mcp_aules`), sincronizada entre Escritorio y Android sin backend propio, que se cruce con el progreso real en Moodle para adaptar contenidos semana a semana.
+
+### 5.1 Modelo y almacén persistente por curso (`CourseRoadmapStore.ts`)
+- [ ] Esquema `CourseRoadmap` asociado a `profileId + courseId`:
+  - Metadatos privados del docente: etapa/nivel, evaluación activa, fechas de cierre de evaluaciones (confidenciales, nunca visibles al alumnado) y pautas DUA generales del grupo.
+  - Lista ordenada de semanas/unidades (`id`, `weekOrUnit`, `title`, `objectives`, `plannedItems[]`, `linkedSectionNumber?`, `status: 'planned' | 'in_progress' | 'completed' | 'delayed' | 'adapted'`, `teacherNotes`).
+  - Diario ligero de incidencias/ritmo con fecha (ej. festivos, excursiones, refuerzos necesarios).
+- [ ] Sincronización 100 % client-side Escritorio ↔ Android reutilizando el patrón de `RubricStore` (`[EvaPocket_Roadmap_Sync]` en calendario privado del docente o página oculta `🔒 [DOCENTE] Hoja de Ruta`).
+- [ ] Importación inicial en 1 clic desde `.md`, `.pdf`, `.docx` u `.odt` (reutilizando `SubmissionAnalyzer`) y exportación a Markdown (`.md`) compatible con hojas de ruta locales.
+
+### 5.2 Cruce con el ritmo real de Moodle y herramientas LLM
+- [ ] Dos herramientas compactas en el grupo de autoría (`ToolRegistry.ts`):
+  - `get_course_roadmap`: devuelve la hoja de ruta del curso cruzada automáticamente con Moodle (secciones visibles/ocultas, tasa de entrega de tareas recientes y nota media).
+  - `update_course_roadmap`: marca semanas completadas/retrasadas, desplaza temporalización ante imprevistos y registra notas pedagógicas antes de redactar la siguiente semana con `draft_moodle_*`.
+- [ ] Resumen compacto opcional en el contexto del curso activo para que el asistente conozca la semana actual y posibles retrasos sin inflar el consumo de tokens.
+
+### 5.3 Vista interactiva de seguimiento (`CourseRoadmapCard.tsx`)
+- [ ] Panel/tarjeta por trimestres y semanas con barra de progreso (`Completadas · En curso · Retrasadas`).
+- [ ] Acciones rápidas por semana: **«Preparar siguiente semana»**, **«Replanificar retraso»**, **«Añadir nota de aula»** y **«Exportar `.md`»**.
+
+**Criterio de cierre Fase 5:** importar una programación `.md`/`.pdf` en un curso, ver el estado cruzado con Moodle, desplazar una semana por retraso, sincronizar entre Electron y Android y generar la siguiente semana adaptada.
+
+---
+
 ## Secuencia recomendada de implementación
 
 | Orden | Bloque | Impacto | Esfuerzo estimado |
@@ -143,6 +169,7 @@ Documento vivo para evolucionar EvaPocket desde la creación individual de eleme
 | **3** | **Fase 1.3** (`mod_quiz` con GIFT) + **Fase 2.1/2.2** (categorías de notas y rúbricas vinculadas) | Muy alto | Medio |
 | **4** | **Fase 1.2** (`mod_resource` subida de archivos) + **Fase 2.3** (ajustes de curso) | Medio | Medio |
 | **5** | **Fase 4** (ingesta de programación didáctica + plantillas reutilizables) | Alto | Medio |
+| **6** | **Fase 5** (Hojas de Ruta vivas por curso + sync Moodle + seguimiento del ritmo) | Muy alto | Medio |
 
 ---
 
