@@ -37,8 +37,10 @@
     "@capgo/capacitor-updater": "^8.54.2",
     "fflate": "^0.8.3",
     "markdown-to-jsx": "^9.10.3",
+    "mermaid": "^13.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "scratchblocks": "^3.7.2",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

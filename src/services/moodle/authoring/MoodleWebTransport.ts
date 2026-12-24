@@ -1,12 +1,24 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { isElectronDesktop } from '../../network/apiUrl';
 
+export type MoodleMultipartEntry =
+  | { type: 'string'; key: string; value: string }
+  | {
+      type: 'base64File';
+      key: string;
+      value: string;
+      fileName: string;
+      contentType: string;
+    };
+
 export interface MoodleWebRequestParams {
   sessionKey: string;
   url: string;
   method?: 'GET' | 'POST';
   headers?: Record<string, string>;
   body?: string;
+  /** Envío multipart binario (compatible con Electron Buffer y CapacitorHttp Android). */
+  multipart?: MoodleMultipartEntry[];
 }
 
 export interface MoodleWebResponse {
@@ -91,6 +103,7 @@ export function createMoodleWebTransport(): MoodleWebTransport {
         let currentUrl = params.url;
         let currentMethod = (params.method || 'GET').toUpperCase();
         let currentBody = params.body;
+        let currentMultipart = params.multipart;
 
         for (let hop = 0; hop <= 8; hop++) {
           const reqHeaders: Record<string, string> = { ...(params.headers || {}) };
@@ -99,11 +112,22 @@ export function createMoodleWebTransport(): MoodleWebTransport {
             .join('; ');
           if (cookieHeader) reqHeaders.Cookie = cookieHeader;
 
+          const hasMultipart =
+            currentMethod !== 'GET' && Array.isArray(currentMultipart) && currentMultipart.length > 0;
+          if (hasMultipart && !getHeaderCI(reqHeaders, 'content-type')) {
+            reqHeaders['Content-Type'] = 'multipart/form-data';
+          }
+
           const res = await CapacitorHttp.request({
             url: currentUrl,
             method: currentMethod,
             headers: reqHeaders,
-            data: currentMethod === 'GET' ? undefined : currentBody,
+            data: hasMultipart
+              ? currentMultipart
+              : currentMethod === 'GET'
+                ? undefined
+                : currentBody,
+            ...(hasMultipart ? { dataType: 'formData' as const } : {}),
             disableRedirects: true,
             responseType: 'text',
             connectTimeout: 20000,
@@ -117,6 +141,7 @@ export function createMoodleWebTransport(): MoodleWebTransport {
             if (res.status === 301 || res.status === 302 || res.status === 303) {
               currentMethod = 'GET';
               currentBody = undefined;
+              currentMultipart = undefined;
             }
             continue;
           }

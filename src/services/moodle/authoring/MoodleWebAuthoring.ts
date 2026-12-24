@@ -27,6 +27,11 @@ import {
   type QuizQuestionsInspection,
 } from './MoodleQuizAndGradebook';
 import {
+  extractEditorDraftItemId,
+  replaceEmbeddedDataImagesWithDraftUrls,
+} from './MoodleDraftMedia';
+import { hasVisualBlocks, renderVisualBlocksToHtml } from './VisualBlockRenderer';
+import {
   createMoodleWebTransport,
   type MoodleWebResponse,
   type MoodleWebTransport,
@@ -253,7 +258,28 @@ async function publishMoodleSectionDraft(
     const editSectionUrl = `${baseUrl}/course/editsection.php?id=${targetSection.id}`;
     const editHtml = await fetchAuthenticatedPage(profile, transport, editSectionUrl);
     const parsed = parseMoodleModEditForm(editHtml, `${baseUrl}/course/editsection.php`);
-    const payloadFields = applySectionFields(parsed.fields, draft);
+    let effectiveDraft = draft;
+    if (hasVisualBlocks(effectiveDraft.introHtml)) {
+      const rendered = await renderVisualBlocksToHtml(effectiveDraft.introHtml);
+      effectiveDraft = { ...effectiveDraft, introHtml: rendered.html };
+    }
+    if (effectiveDraft.introHtml?.includes('data:image/')) {
+      const summaryItemId = extractEditorDraftItemId(parsed.fields, 'summary_editor', editHtml);
+      const formSesskey = parsed.fields.sesskey || extractSesskey(editHtml) || sesskey;
+      if (summaryItemId && formSesskey) {
+        const uploaded = await replaceEmbeddedDataImagesWithDraftUrls({
+          html: effectiveDraft.introHtml,
+          baseUrl,
+          sessionKey: profile.id,
+          transport,
+          sesskey: formSesskey,
+          itemId: summaryItemId,
+          formHtml: editHtml,
+        });
+        effectiveDraft = { ...effectiveDraft, introHtml: uploaded.html };
+      }
+    }
+    const payloadFields = applySectionFields(parsed.fields, effectiveDraft);
     const postAction = new URL(parsed.action, editSectionUrl).toString();
 
     const postRes = await transport.request({
@@ -459,7 +485,57 @@ export async function publishMoodleContentDraft(
     });
   }
 
-  const payloadFields = applyModuleFields(parsed.fields, draft, formHtml);
+  // Renderizar bloques visuales cercados (```mermaid, ```scratchblocks, ```microbit, ```svg) a PNG
+  let effectiveDraft = draft;
+  if (hasVisualBlocks(effectiveDraft.introHtml)) {
+    const renderedIntro = await renderVisualBlocksToHtml(effectiveDraft.introHtml);
+    effectiveDraft = { ...effectiveDraft, introHtml: renderedIntro.html };
+  }
+  if (effectiveDraft.kind === 'page' && hasVisualBlocks(effectiveDraft.pageHtml)) {
+    const renderedPage = await renderVisualBlocksToHtml(effectiveDraft.pageHtml!);
+    effectiveDraft = { ...effectiveDraft, pageHtml: renderedPage.html };
+  }
+
+  // Subir imágenes embebidas (data:image/...;base64,...) a las áreas draft del editor
+  const formSesskey = parsed.fields.sesskey || extractSesskey(formHtml);
+  if (effectiveDraft.introHtml?.includes('data:image/')) {
+    const introItemId = extractEditorDraftItemId(parsed.fields, 'introeditor', formHtml);
+    if (!introItemId || !formSesskey) {
+      throw new Error(
+        'No se pudo obtener el área draft (introeditor[itemid]/sesskey) para subir las imágenes de la descripción.'
+      );
+    }
+    const uploadedIntro = await replaceEmbeddedDataImagesWithDraftUrls({
+      html: effectiveDraft.introHtml,
+      baseUrl,
+      sessionKey: profile.id,
+      transport,
+      sesskey: formSesskey,
+      itemId: introItemId,
+      formHtml,
+    });
+    effectiveDraft = { ...effectiveDraft, introHtml: uploadedIntro.html };
+  }
+  if (effectiveDraft.kind === 'page' && effectiveDraft.pageHtml?.includes('data:image/')) {
+    const pageItemId = extractEditorDraftItemId(parsed.fields, 'page', formHtml);
+    if (!pageItemId || !formSesskey) {
+      throw new Error(
+        'No se pudo obtener el área draft (page[itemid]/sesskey) para subir las imágenes de la página.'
+      );
+    }
+    const uploadedPage = await replaceEmbeddedDataImagesWithDraftUrls({
+      html: effectiveDraft.pageHtml,
+      baseUrl,
+      sessionKey: profile.id,
+      transport,
+      sesskey: formSesskey,
+      itemId: pageItemId,
+      formHtml,
+    });
+    effectiveDraft = { ...effectiveDraft, pageHtml: uploadedPage.html };
+  }
+
+  const payloadFields = applyModuleFields(parsed.fields, effectiveDraft, formHtml);
 
   const postAction = new URL(parsed.action, editUrl).toString();
   const postRes = await transport.request({

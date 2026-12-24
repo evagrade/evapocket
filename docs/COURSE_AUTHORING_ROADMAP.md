@@ -130,6 +130,7 @@ Documento vivo para evolucionar EvaPocket desde la creación individual de eleme
 
 ### 4.3 Componentes visuales enriquecidos sin scripts
 - [x] Instrucciones en `AgentEngine.ts` para generar HTML semántico Bootstrap 5 compatible con Moodle/Boost (tarjetas, alertas de objetivos, checklists y Carousel de diapositivas sin `<script>` ni `<iframe>`).
+- [x] Pipeline 100 % client-side de bloques visuales pedagógicos (`VisualBlockRenderer.ts` + `MoodleDraftMedia.ts` + transporte multipart binario en Electron y Android `CapacitorHttp`): convierte ` ```mermaid `, ` ```scratchblocks `, ` ```microbit ` y ` ```svg ` a PNG en `<canvas>`, los previsualiza en `ContentPublishCard` y los sube automáticamente al área *draft* del editor de Moodle (`draftfile.php` → `pluginfile.php`).
 
 ---
 
@@ -147,6 +148,7 @@ Documento vivo para evolucionar EvaPocket desde la creación individual de eleme
 
 ## Registro de avance
 
+- **2026-12-24 (Fase 4.3 — Imágenes pedagógicas client-side):** Añadido soporte multipart binario en `MoodleWebTransport` (Android `CapacitorHttp` `formData` + `electron/moodleWebSession.cjs`), `MoodleDraftMedia.ts` (subida automática de `data:image/*` al área *draft* de editores Moodle) y `VisualBlockRenderer.ts` (renderizado 100 % client-side de `mermaid`, `scratchblocks`, `microbit` y `svg` a PNG con carga diferida/code-splitting, vista previa en `ContentPublishCard` e instrucciones en `AgentEngine`).
 - **2026-12-21 (Bloque 5.1):** Añadido botón 📎 de adjuntar archivos locales en el chat (`ChatInput` + `chatAttachments.ts` sobre `SubmissionAnalyzer`), permitiendo enviar programaciones, hojas de ruta, PDFs, DOCX, hojas de cálculo o código directamente al asistente.
 - **2026-12-21 (Bloque 4):** Completadas **Fase 1.2** (subida de archivos/plantillas descargables `mod_resource` vía `filemanager` draft) y **Fase 2.3** (ajustes del curso vía `/course/edit.php`), verificadas con tests de integración reales en Moodle 4.5.
 - **2026-12-21 (Bloque 3):** Completadas **Fase 1.3** (`GiftFormatter`, `mod_quiz` + subida draft `multipart/form-data` + importación GIFT + vinculación de preguntas al cuestionario) y **Fase 2.1** (categorías del libro de calificaciones con peso + asignación `gradecat` en tareas y cuestionarios), verificadas con tests reales en Moodle 4.5.

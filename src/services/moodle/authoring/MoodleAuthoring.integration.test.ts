@@ -495,4 +495,36 @@ describe.skipIf(!MOODLE_URL)('MoodleAuthoring integración real (moodle-docker)'
     );
     expect(settingsRes.verified).toBe(true);
   }, 60000);
+
+  it('sube una imagen PNG embebida (data URI) al área draft de una página y Moodle la persiste en pluginfile.php', async () => {
+    const tinyPngBase64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const pageRes = await publishMoodleContentDraft(
+      profile,
+      client,
+      {
+        id: `page-img-${runSuffix}`,
+        kind: 'page',
+        courseId: topicsCourseId,
+        section: 1,
+        title: `Página Imagen Draft ${runSuffix}`,
+        introHtml: '<p>Página con imagen binaria embebida</p>',
+        pageHtml: `<h3>Esquema</h3><figure><img src="data:image/png;base64,${tinyPngBase64}" alt="Pixel de prueba"></figure>`,
+        visible: false,
+        status: 'pending',
+      },
+      realTransport
+    );
+    expect(pageRes.verified).toBe(true);
+    expect(pageRes.cmid).toBeGreaterThan(0);
+
+    const viewRes = await realTransport.request({
+      sessionKey: profile.id,
+      url: `${MOODLE_URL}/mod/page/view.php?id=${pageRes.cmid}`,
+      method: 'GET',
+    });
+    expect(viewRes.status).toBe(200);
+    expect(viewRes.body).toMatch(/pluginfile\.php\/\d+\/mod_page\/content\/\d+\/evapocket-img-/);
+    expect(viewRes.body).not.toContain('data:image/png');
+  }, 60000);
 });

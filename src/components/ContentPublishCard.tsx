@@ -1,6 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { ForumType, PendingContentPublish } from '../types/conversation';
 import { sanitizePreviewHtml } from '../services/moodle/authoring/htmlSanitizer';
+import {
+  hasVisualBlocks,
+  renderVisualBlocksToHtml,
+} from '../services/moodle/authoring/VisualBlockRenderer';
 import { useI18n } from '../i18n/useI18n';
 
 interface ContentPublishCardProps {
@@ -43,6 +47,10 @@ export const ContentPublishCard: React.FC<ContentPublishCardProps> = ({
   const [onlineTextSub, setOnlineTextSub] = useState(draft.submissionTypes?.onlineText ?? false);
   const [viewMode, setViewMode] = useState<'preview' | 'html'>('preview');
   const [copied, setCopied] = useState(false);
+  const [renderedVisualPreview, setRenderedVisualPreview] = useState<{
+    source: string;
+    html: string;
+  } | null>(null);
 
   const isPending = draft.status === 'pending' || draft.status === 'error';
   const isPublishing = draft.status === 'publishing';
@@ -62,12 +70,45 @@ export const ContentPublishCard: React.FC<ContentPublishCardProps> = ({
     ? draft.availableSections
     : [{ section: draft.section, name: draft.section === 0 ? 'General' : `Tema ${draft.section}` }];
 
+  const combinedRawHtml = useMemo(
+    () =>
+      isPage
+        ? [introHtml.trim(), pageHtml.trim()].filter(Boolean).join('<hr />')
+        : introHtml,
+    [introHtml, pageHtml, isPage]
+  );
+
+  const containsVisualBlocks = useMemo(
+    () => hasVisualBlocks(combinedRawHtml),
+    [combinedRawHtml]
+  );
+
+  useEffect(() => {
+    if (viewMode !== 'preview' || !containsVisualBlocks) {
+      return;
+    }
+    let cancelled = false;
+    void renderVisualBlocksToHtml(combinedRawHtml)
+      .then((res) => {
+        if (!cancelled) {
+          setRenderedVisualPreview({ source: combinedRawHtml, html: res.html });
+        }
+      })
+      .catch(() => {
+        // Fallback al HTML original si el entorno no soporta canvas
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [combinedRawHtml, containsVisualBlocks, viewMode]);
+
   const previewHtml = useMemo(() => {
-    const combined = isPage
-      ? [introHtml.trim(), pageHtml.trim()].filter(Boolean).join('<hr />')
-      : introHtml;
-    return sanitizePreviewHtml(combined);
-  }, [introHtml, pageHtml, isPage]);
+    const effective =
+      containsVisualBlocks && renderedVisualPreview?.source === combinedRawHtml
+        ? renderedVisualPreview.html
+        : combinedRawHtml;
+    return sanitizePreviewHtml(effective);
+  }, [combinedRawHtml, containsVisualBlocks, renderedVisualPreview]);
 
   const handleCopyHtml = async () => {
     const toCopy = isPage ? pageHtml || introHtml : introHtml;

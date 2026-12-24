@@ -52,6 +52,41 @@ function clearMoodleWebSession(sessionKey) {
   }
 }
 
+function buildBinaryMultipartBody(entries) {
+  const boundary = `----EvaPocketBinBoundary${Date.now()}${Math.random().toString(16).slice(2, 10)}`;
+  const parts = [];
+  for (const entry of entries) {
+    if (!entry || !entry.key) continue;
+    const safeKey = String(entry.key).replace(/["\r\n]/g, '_');
+    if (entry.type === 'string') {
+      parts.push(
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="${safeKey}"\r\n\r\n`,
+          'utf8'
+        )
+      );
+      parts.push(Buffer.from(String(entry.value ?? ''), 'utf8'));
+      parts.push(Buffer.from('\r\n', 'utf8'));
+    } else if (entry.type === 'base64File') {
+      const safeFileName = String(entry.fileName || 'upload.bin').replace(/["\r\n]/g, '_');
+      const mime = String(entry.contentType || 'application/octet-stream').replace(/[\r\n]/g, '');
+      parts.push(
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="${safeKey}"; filename="${safeFileName}"\r\nContent-Type: ${mime}\r\n\r\n`,
+          'utf8'
+        )
+      );
+      parts.push(Buffer.from(String(entry.value || ''), 'base64'));
+      parts.push(Buffer.from('\r\n', 'utf8'));
+    }
+  }
+  parts.push(Buffer.from(`--${boundary}--\r\n`, 'utf8'));
+  return {
+    body: Buffer.concat(parts),
+    contentType: `multipart/form-data; boundary=${boundary}`,
+  };
+}
+
 /**
  * Ejecuta una petición HTTP siguiendo manualmente hasta 8 redirecciones mientras
  * conserva las cookies en memoria para el perfil indicado.
@@ -62,6 +97,7 @@ async function moodleWebRequest({
   method = 'GET',
   headers = {},
   body,
+  multipart,
   maxRedirects = 8,
   fetchImpl = fetch,
 }) {
@@ -76,18 +112,30 @@ async function moodleWebRequest({
   let currentUrl = url;
   let currentMethod = String(method || 'GET').toUpperCase();
   let currentBody = body;
+  let currentMultipart = Array.isArray(multipart) && multipart.length > 0 ? multipart : undefined;
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const reqHeaders = {
       'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 EvaPocket/1.0',
       ...headers,
     };
+    let effectiveBody = currentBody;
     if (currentMethod === 'GET' || currentMethod === 'HEAD') {
       for (const k of Object.keys(reqHeaders)) {
         if (k.toLowerCase() === 'content-type') {
           delete reqHeaders[k];
         }
       }
+      effectiveBody = undefined;
+    } else if (currentMultipart) {
+      const built = buildBinaryMultipartBody(currentMultipart);
+      for (const k of Object.keys(reqHeaders)) {
+        if (k.toLowerCase() === 'content-type') {
+          delete reqHeaders[k];
+        }
+      }
+      reqHeaders['Content-Type'] = built.contentType;
+      effectiveBody = built.body;
     }
     const cookieHeader = buildCookieHeader(jar);
     if (cookieHeader) {
@@ -97,7 +145,7 @@ async function moodleWebRequest({
     const res = await fetchImpl(currentUrl, {
       method: currentMethod,
       headers: reqHeaders,
-      body: currentMethod === 'GET' || currentMethod === 'HEAD' ? undefined : currentBody,
+      body: effectiveBody,
       redirect: 'manual',
     });
 
@@ -109,6 +157,7 @@ async function moodleWebRequest({
       if (res.status === 301 || res.status === 302 || res.status === 303) {
         currentMethod = 'GET';
         currentBody = undefined;
+        currentMultipart = undefined;
       }
       continue;
     }
@@ -128,4 +177,5 @@ async function moodleWebRequest({
 module.exports = {
   moodleWebRequest,
   clearMoodleWebSession,
+  buildBinaryMultipartBody,
 };
