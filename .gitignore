@@ -12,8 +12,10 @@ dist
 dist_desktop
 dist_mobile
 dist_promo
+dist_play_assets
 dist-ssr
 *.local
+*.local.json
 .env
 .env.*
 
