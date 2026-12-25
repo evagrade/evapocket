@@ -1,5 +1,9 @@
 # EvaPocket
 
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/Canx)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/canx)
+
 > **Free & Open Source AI Teaching Copilot for Moodle (Windows, macOS & Linux) — GNU AGPLv3**
 
 **EvaPocket** turns Moodle (3.9 – 4.5, including Aules GVA, universities, and schools) into a fast, modern workspace. Plan and publish full courses, generate GIFT quizzes and weighted gradebooks, batch-grade submissions with rubrics, and track missing students in under 1 second — **100% client-side with zero intermediate servers**.
@@ -28,6 +32,15 @@ npm run desktop:dev  # Electron desktop app
 npm test             # Run unit tests (Vitest)
 npm run build        # TypeScript + production bundle
 ```
+
+---
+
+## Support EvaPocket
+
+EvaPocket is 100% free, private, and open-source. If it saves you time in your teaching workflow, consider supporting its development:
+
+- 💖 **[Sponsor on GitHub Sponsors](https://github.com/sponsors/Canx)**
+- ☕ **[Buy me a coffee on Ko-fi](https://ko-fi.com/canx)**
 
 ---
 
