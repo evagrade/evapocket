@@ -139,6 +139,7 @@ export const ca: Record<TranslationKey, string> = {
   "about.privacy": "Política de privacitat",
   "about.terms": "Termes d'ús",
   "about.support": "Suport i contacte",
+  "about.donate": "Donar suport al projecte (Ko-fi)",
   "about.privacySummary": "100% local (RGPD): sense servidors intermedis ni telemetria. Les teues credencials i les dades de l'alumnat es comuniquen directament entre el teu dispositiu, el teu Moodle i el teu proveïdor d'IA.",
   "about.licenseSummary": "Programari Lliure sota llicència GNU AGPLv3.",
   "about.copyDiagnostics": "Copiar informe tècnic",

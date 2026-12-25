@@ -138,6 +138,7 @@ export const en: Record<TranslationKey, string> = {
   "about.privacy": "Privacy policy",
   "about.terms": "Terms of use",
   "about.support": "Support & contact",
+  "about.donate": "Support the project (Ko-fi)",
   "about.privacySummary": "100% client-side (GDPR): zero middleman servers or telemetry. Your credentials and student data communicate directly between your device, your Moodle, and your AI provider.",
   "about.licenseSummary": "Free & Open Source Software under GNU AGPLv3.",
   "about.copyDiagnostics": "Copy diagnostic report",

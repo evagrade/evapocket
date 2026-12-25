@@ -4,7 +4,7 @@ import { AboutSection } from './AboutSection';
 import { I18nContext } from '../i18n/useI18n';
 import { translate, type Language } from '../i18n';
 
-function renderWithLang(language: Language) {
+function renderWithLang(language: Language, hideExternalFunding?: boolean) {
   return render(
     <I18nContext.Provider
       value={{
@@ -14,7 +14,7 @@ function renderWithLang(language: Language) {
         isLanguageChosen: true,
       }}
     >
-      <AboutSection />
+      <AboutSection hideExternalFunding={hideExternalFunding} />
     </I18nContext.Provider>
   );
 }
@@ -78,5 +78,15 @@ describe('AboutSection', () => {
 
     expect(screen.getByText(/Novedades e historial de versiones/i)).toBeInTheDocument();
     expect(screen.getAllByText(/v0\.7\./i).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('muestra el enlace a Ko-fi en escritorio y lo oculta en builds de Google Play', () => {
+    const { unmount } = renderWithLang('es', false);
+    const kofiLink = screen.getByRole('link', { name: /Apoyar el proyecto \(Ko-fi\)/i });
+    expect(kofiLink).toHaveAttribute('href', 'https://ko-fi.com/rubencancho');
+    unmount();
+
+    renderWithLang('es', true);
+    expect(screen.queryByRole('link', { name: /Ko-fi/i })).not.toBeInTheDocument();
   });
 });

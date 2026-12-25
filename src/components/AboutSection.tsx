@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import { APP_VERSION } from '../version';
+import { IS_PLAY_STORE } from '../config/buildFlavor';
 import changelogEntries from '../data/changelog.json';
 import {
   buildDiagnosticReport,
@@ -15,9 +16,14 @@ interface ChangelogEntry {
 
 interface AboutSectionProps {
   diagnosticContext?: DiagnosticContext;
+  /** Oculta enlaces externos de donación en builds de Google Play para cumplir Play Billing. */
+  hideExternalFunding?: boolean;
 }
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ diagnosticContext }) => {
+export const AboutSection: React.FC<AboutSectionProps> = ({
+  diagnosticContext,
+  hideExternalFunding = IS_PLAY_STORE,
+}) => {
   const { t, language } = useI18n();
   const [copiedReport, setCopiedReport] = useState(false);
   const isEnglish = language === 'en';
@@ -82,6 +88,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ diagnosticContext })
           <span>✉️ {t('about.support')}</span>
           <span className="about-link-meta">contacto@evagrade.com</span>
         </a>
+        {!hideExternalFunding && (
+          <a
+            href="https://ko-fi.com/rubencancho"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="about-link-item"
+          >
+            <span>☕ {t('about.donate')}</span>
+            <span className="about-link-meta">ko-fi.com/rubencancho ↗</span>
+          </a>
+        )}
       </nav>
 
       <details className="about-changelog">

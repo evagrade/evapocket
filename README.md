@@ -2,6 +2,7 @@
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/Canx)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/rubencancho)
 
 > **Free & Open Source AI Teaching Copilot for Moodle (Windows, macOS & Linux) — GNU AGPLv3**
 
@@ -39,6 +40,7 @@ npm run build        # TypeScript + production bundle
 EvaPocket is 100% free, private, and open-source. If it saves you time in your teaching workflow, consider supporting its development:
 
 - 💖 **[Sponsor on GitHub Sponsors](https://github.com/sponsors/Canx)**
+- ☕ **[Buy me a coffee on Ko-fi](https://ko-fi.com/rubencancho)**
 
 ---
 

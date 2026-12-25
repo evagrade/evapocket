@@ -137,6 +137,7 @@ export const es = {
   "about.privacy": "Política de privacidad",
   "about.terms": "Términos de uso",
   "about.support": "Soporte y contacto",
+  "about.donate": "Apoyar el proyecto (Ko-fi)",
   "about.privacySummary": "100% local (RGPD): sin servidores intermedios ni telemetría. Tus credenciales y los datos del alumnado se comunican directamente entre tu dispositivo, tu Moodle y tu proveedor de IA.",
   "about.licenseSummary": "Software Libre bajo licencia GNU AGPLv3.",
   "about.copyDiagnostics": "Copiar informe técnico",
